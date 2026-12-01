@@ -1,0 +1,70 @@
+:root {
+  --bg: #0a0a0f;
+  --fg: #e0e0ff;
+  --accent: #00f0ff;
+  --accent2: #ff00aa;
+  --step-on: #00f0ff;
+  --step-off: #222233;
+  --current: #ff00aa;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100vh;
+}
+
+.studio {
+  padding: 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.transport {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.grid {
+  display: grid;
+  gap: 4px;
+  margin: 1rem 0;
+}
+
+.step {
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--step-off);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.1s;
+}
+
+.step.on { background: var(--step-on); }
+.step.current { box-shadow: 0 0 0 2px var(--current); }
+
+.track-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  min-width: 60px;
+}
+
+button {
+  background: var(--accent);
+  color: #000;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+select, input[type="range"] {
+  accent-color: var(--accent);
+}
