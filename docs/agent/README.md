@@ -33,6 +33,6 @@ Check prior issues, pull requests, source material and verified results before r
 **Verification and limits**
 
 - The source declares `npm run dev` and `npm run build`.
-- A lockfile and checked-in TypeScript project configuration were not found. Treat clean build and generated routing as unqualified until reproduced.
+- Use `npm ci`, `npm run build` and `npm test`; follow the README for browser setup. The playback smoke test measures synthesized Web Audio output from the production build.
 
 Confirm transport, tempo and audio in a real browser. Do not assume stem export or persistence.

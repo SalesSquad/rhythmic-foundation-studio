@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useLayoutEffect, useState, useRef } from 'react'
 import * as Tone from 'tone'
 
 export const Route = createFileRoute('/')({
@@ -22,6 +22,15 @@ function Studio() {
   const [bpm, setBpm] = useState(120)
   const [currentStep, setCurrentStep] = useState(0)
   const [started, setStarted] = useState(false)
+  const [starting, setStarting] = useState(false)
+  const [audioError, setAudioError] = useState(false)
+  const latestPatterns = useRef(patterns)
+  const startingAttempt = useRef<symbol | null>(null)
+
+  // The Tone callback outlives a render. Publish only committed React state.
+  useLayoutEffect(() => {
+    latestPatterns.current = patterns
+  }, [patterns])
 
   const drumSynth = useRef<Tone.MembraneSynth | null>(null)
   const snareSynth = useRef<Tone.NoiseSynth | null>(null)
@@ -40,7 +49,12 @@ function Studio() {
     Tone.getTransport().bpm.value = bpm
 
     return () => {
-      sequence.current?.dispose()
+      startingAttempt.current = null
+      if (sequence.current) {
+        Tone.getTransport().stop()
+        sequence.current.dispose()
+        sequence.current = null
+      }
       drumSynth.current?.dispose()
       snareSynth.current?.dispose()
       hatSynth.current?.dispose()
@@ -53,30 +67,34 @@ function Studio() {
     Tone.getTransport().bpm.value = bpm
   }, [bpm])
 
-  const startAudio = async () => {
-    if (!started) {
-      await Tone.start()
-      setStarted(true)
-    }
-  }
-
   const togglePlay = async () => {
-    await startAudio()
-    if (playing) {
+    if (sequence.current) {
       Tone.getTransport().stop()
-      sequence.current?.stop()
+      sequence.current.dispose()
+      sequence.current = null
       setPlaying(false)
-    } else {
-      if (sequence.current) sequence.current.dispose()
+      return
+    }
+
+    if (startingAttempt.current) return
+    const attempt = Symbol()
+    startingAttempt.current = attempt
+    setStarting(true)
+    setAudioError(false)
+    try {
+      await Tone.start()
+      if (startingAttempt.current !== attempt) return
+      setStarted(true)
 
       sequence.current = new Tone.Sequence(
         (time, step) => {
+          const live = latestPatterns.current
           setCurrentStep(step)
-          if (patterns.kick[step]) drumSynth.current?.triggerAttackRelease('C1', '8n', time)
-          if (patterns.snare[step]) snareSynth.current?.triggerAttackRelease('8n', time)
-          if (patterns.hihat[step]) hatSynth.current?.triggerAttackRelease('16n', time)
-          if (patterns.clap[step]) clapSynth.current?.triggerAttackRelease('8n', time)
-          if (patterns.synth[step]) leadSynth.current?.triggerAttackRelease(NOTES[step % NOTES.length], '8n', time)
+          if (live.kick[step]) drumSynth.current?.triggerAttackRelease('C1', '8n', time)
+          if (live.snare[step]) snareSynth.current?.triggerAttackRelease('8n', time)
+          if (live.hihat[step]) hatSynth.current?.triggerAttackRelease(400, '16n', time)
+          if (live.clap[step]) clapSynth.current?.triggerAttackRelease('8n', time)
+          if (live.synth[step]) leadSynth.current?.triggerAttackRelease(NOTES[step % NOTES.length], '8n', time)
         },
         [...Array(STEPS).keys()],
         '16n'
@@ -85,6 +103,17 @@ function Studio() {
       sequence.current.start(0)
       Tone.getTransport().start()
       setPlaying(true)
+    } catch {
+      if (startingAttempt.current === attempt) {
+        sequence.current?.dispose()
+        sequence.current = null
+        setAudioError(true)
+      }
+    } finally {
+      if (startingAttempt.current === attempt) {
+        startingAttempt.current = null
+        setStarting(false)
+      }
     }
   }
 
@@ -108,7 +137,8 @@ function Studio() {
   return (
     <div className="studio">
       <div className="transport">
-        <button onClick={togglePlay}>{playing ? 'Stop' : 'Play'}</button>
+        <button onClick={togglePlay} disabled={starting}>{playing ? 'Stop' : 'Play'}</button>
+        {audioError && <span role="alert">Audio could not start. Try Play again.</span>}
         <button onClick={clear}>Clear</button>
         <label>
           BPM: {bpm}
@@ -124,6 +154,8 @@ function Studio() {
             {patterns[track].map((on, i) => (
               <button
                 key={i}
+                aria-label={`${track} step ${i + 1}`}
+                aria-pressed={on}
                 className={`step ${on ? 'on' : ''} ${currentStep === i && playing ? 'current' : ''}`}
                 onClick={() => toggleStep(track, i)}
               />
@@ -138,6 +170,8 @@ function Studio() {
           {patterns.synth.map((on, i) => (
             <button
               key={i}
+              aria-label={`synth step ${i + 1}`}
+              aria-pressed={on}
               className={`step ${on ? 'on' : ''} ${currentStep === i && playing ? 'current' : ''}`}
               onClick={() => toggleStep('synth', i)}
             />
