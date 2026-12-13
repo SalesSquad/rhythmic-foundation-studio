@@ -1,0 +1,16 @@
+{
+  "schema": "agents.capabilities/v1",
+  "capabilities": [
+    {
+      "id": "rhythmic-foundation-studio.pattern-transport",
+      "summary": "Edit local step patterns, select tempo and control the browser sequencer transport.",
+      "module": "src/routes/index.tsx",
+      "operation": "Use the loopback production preview and existing browser regression. Synthetic Web Audio does not record microphones.",
+      "evidence": [
+        "tests/studio.spec.mjs"
+      ],
+      "accepts": [],
+      "produces": []
+    }
+  ]
+}
