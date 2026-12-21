@@ -5,7 +5,7 @@
       "id": "rhythmic-foundation-studio.pattern-transport",
       "summary": "Edit local step patterns, select tempo and control the browser sequencer transport.",
       "module": "src/routes/index.tsx",
-      "operation": "Use the loopback production preview and existing browser regression. Synthetic Web Audio does not record microphones.",
+      "operation": "Use the loopback production preview and existing browser regression. Synthetic Web Audio does not record microphones. Command: node --test tests/studio.spec.mjs.",
       "evidence": [
         "tests/studio.spec.mjs"
       ],
