@@ -1,0 +1,1 @@
+{"steps": [{"id": "build-and-browser", "command": "export CI=1; npm ci --no-audit --no-fund && npm run build && npx playwright install chromium && npm test", "needs": ["node", "npm"]}]}
