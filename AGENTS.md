@@ -11,11 +11,12 @@ This is one of six `SalesSquad/rhythmic-foundation*` repositories, none of which
 
 In the repository root, with Node 26 (`package.json`). The last two lines need a Chromium that Playwright can start;
 `CHROMIUM_PATH` points it at an existing one.
+The installer of the locked Playwright version hangs while unpacking under Node 26, so it is run with Node 24.
 
 ```sh
 npm ci
 npm run build
-npx playwright install chromium
+npx -y -p node@24 node node_modules/playwright/cli.js install chromium
 npm test
 ```
 
